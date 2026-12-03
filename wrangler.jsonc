@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "playauctiongame",
+  "compatibility_date": "2026-12-03",
+  "pages_build_output_dir": "out",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "playauctiongame-db",
+      "database_id": "ed9c5e47-7a7d-42ad-a34e-586f48658cfc"
+    }
+  ]
+}
