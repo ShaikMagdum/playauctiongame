@@ -44,7 +44,7 @@ function resolveRoomCode(paramCode?: string | string[]): string {
 export function RoomClient() {
   const params = useParams<{ code?: string }>();
   const [roomCode, setRoomCode] = useState<string>(() =>
-    resolveRoomCode(params?.code)
+    typeof params?.code === "string" ? params.code.trim().toUpperCase() : ""
   );
 
   const [room, setRoom] = useState<AuctionRoomState | null>(null);
