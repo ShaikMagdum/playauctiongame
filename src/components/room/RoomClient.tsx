@@ -19,8 +19,10 @@ import {
 } from "@/lib/client-storage";
 import {
   AUCTION_MODE_MAP,
+  CATEGORY_LABELS,
   formatPriceLakhs,
   IPL_TEAMS,
+  PLAYER_CATEGORIES,
 } from "@/lib/constants";
 import {
   AuctionRoomState,
@@ -362,28 +364,30 @@ export function RoomClient() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>Room Category Bid Caps</span>
+              {PLAYER_CATEGORIES.some(
+                (r) => room.categoryBidLimits[r] !== null
+              ) && (
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>Room Category Bid Caps</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-neutral-300">
+                    {PLAYER_CATEGORIES.map((role) => {
+                      const val = room.categoryBidLimits[role];
+                      return (
+                        <span
+                          key={role}
+                          className="px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800"
+                        >
+                          {CATEGORY_LABELS[role]}:{" "}
+                          {val !== null ? formatPriceLakhs(val) : "Unlimited"}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-neutral-300">
-                  <span className="px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800">
-                    Batter: {formatPriceLakhs(room.categoryBidLimits.Batsman)}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800">
-                    Bowler: {formatPriceLakhs(room.categoryBidLimits.Bowler)}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800">
-                    AR:{" "}
-                    {formatPriceLakhs(room.categoryBidLimits["All-Rounder"])}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800">
-                    WK:{" "}
-                    {formatPriceLakhs(room.categoryBidLimits["Wicket-Keeper"])}
-                  </span>
-                </div>
-              </div>
+              )}
 
               <form onSubmit={handleJoinSubmit} className="space-y-4">
                 <div>

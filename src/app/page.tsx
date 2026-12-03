@@ -27,13 +27,16 @@ import {
   Zap,
 } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
-import { CategoryLimitsEditor } from "@/components/CategoryLimitsEditor";
+import {
+  CategoryLimitsEditor,
+  hasAnyCategoryLimit,
+} from "@/components/CategoryLimitsEditor";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TeamBadge } from "@/components/TeamBadge";
 import {
   AUCTION_MODES,
   AUCTION_MODE_MAP,
-  DEFAULT_CATEGORY_BID_LIMITS,
+  EMPTY_CATEGORY_BID_LIMITS,
   IPL_TEAMS,
   IPL_TEAM_MAP,
 } from "@/lib/constants";
@@ -63,8 +66,9 @@ export default function HomePage() {
   const [playerName, setPlayerName] = useState("");
   const [selectedTeam, setSelectedTeam] = useState<TeamId>("MI");
   const [visibility, setVisibility] = useState<RoomVisibility>("public");
+  const [limitsEnabled, setLimitsEnabled] = useState(false);
   const [categoryLimits, setCategoryLimits] = useState<CategoryBidLimits>({
-    ...DEFAULT_CATEGORY_BID_LIMITS,
+    ...EMPTY_CATEGORY_BID_LIMITS,
   });
 
   const [joinCode, setJoinCode] = useState("");
@@ -106,6 +110,12 @@ export default function HomePage() {
       setStep(1);
       return;
     }
+    if (limitsEnabled && !hasAnyCategoryLimit(categoryLimits)) {
+      setError(
+        "Please enter at least one category limit in Cr, or switch Category Bid Limits to Not Required."
+      );
+      return;
+    }
     setCreatingMode(mode);
     setError(null);
 
@@ -118,7 +128,9 @@ export default function HomePage() {
           teamId: selectedTeam,
           visibility,
           mode,
-          categoryBidLimits: categoryLimits,
+          categoryBidLimits: limitsEnabled
+            ? categoryLimits
+            : EMPTY_CATEGORY_BID_LIMITS,
         }),
       });
       const data = await res.json();
@@ -523,7 +535,15 @@ export default function HomePage() {
                       {/* Host/Admin Category Bid Limits Configuration */}
                       <CategoryLimitsEditor
                         limits={categoryLimits}
-                        onChange={setCategoryLimits}
+                        enabled={limitsEnabled}
+                        onToggleEnabled={(next) => {
+                          setLimitsEnabled(next);
+                          if (error) setError(null);
+                        }}
+                        onChange={(next) => {
+                          setCategoryLimits(next);
+                          if (error) setError(null);
+                        }}
                       />
 
                       {error && (
@@ -650,8 +670,8 @@ export default function HomePage() {
                 },
                 {
                   icon: ShieldCheck,
-                  title: "Category Bid Caps",
-                  desc: "Host-configurable limits per role (e.g. Batter 20 Cr, Bowler 10 Cr) with auto-win at cap.",
+                  title: "Optional Category Caps",
+                  desc: "Hosts decide whether limits are needed—set custom caps per role when creating a room with auto-win at cap.",
                 },
                 {
                   icon: Timer,
@@ -783,7 +803,7 @@ export default function HomePage() {
               {[
                 {
                   q: "How do Category Bid Limits work?",
-                  a: "When creating a room, the host sets maximum bid caps for Batters, Bowlers, All-Rounders, and Wicket-Keepers (default: 20 Cr, 10 Cr, 20 Cr, 15 Cr). Once a bid reaches that cap, no further bids are accepted and the highest bidder takes the player automatically.",
+                  a: "There are no forced default limits. When creating a room, the host chooses whether category limits are needed and manually sets caps for Batters, Bowlers, All-Rounders, or Wicket-Keepers. Once a bid reaches a set cap, no further bids are accepted and the highest bidder takes the player automatically.",
                 },
                 {
                   q: "Can the host change category limits after creating?",

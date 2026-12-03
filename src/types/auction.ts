@@ -26,7 +26,7 @@ export type RoomVisibility = "public" | "private";
 
 export type RoomStatus = "waiting" | "live" | "paused" | "completed";
 
-export type CategoryBidLimits = Record<PlayerCategory, number>;
+export type CategoryBidLimits = Record<PlayerCategory, number | null>;
 
 export interface IPLTeamInfo {
   id: TeamId;
@@ -109,7 +109,7 @@ export interface CurrentBidState {
   secondsRemaining: number;
   turnEndsAt?: number;
   capReached: boolean;
-  categoryLimitLakhs: number;
+  categoryLimitLakhs: number | null;
 }
 
 export interface AuctionRoomState {

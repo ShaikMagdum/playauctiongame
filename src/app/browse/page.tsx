@@ -16,8 +16,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TeamBadge } from "@/components/TeamBadge";
 import {
   AUCTION_MODE_MAP,
+  CATEGORY_LABELS,
   formatPriceLakhs,
   IPL_TEAMS,
+  PLAYER_CATEGORIES,
 } from "@/lib/constants";
 import { getSavedPlayerName, savePlayerName } from "@/lib/client-storage";
 import { PublicRoomSummary } from "@/types/auction";
@@ -223,24 +225,28 @@ export default function BrowseRoomsPage() {
                     </div>
 
                     {/* Category Limits Summary */}
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] text-neutral-400">
-                      <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
-                        <ShieldAlert className="w-3 h-3" />
-                        Caps:
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 font-mono">
-                        BAT {formatPriceLakhs(room.categoryBidLimits.Batsman)}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 font-mono">
-                        BWL {formatPriceLakhs(room.categoryBidLimits.Bowler)}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 font-mono">
-                        AR {formatPriceLakhs(room.categoryBidLimits["All-Rounder"])}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 font-mono">
-                        WK {formatPriceLakhs(room.categoryBidLimits["Wicket-Keeper"])}
-                      </span>
-                    </div>
+                    {PLAYER_CATEGORIES.some(
+                      (r) => room.categoryBidLimits[r] !== null
+                    ) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] text-neutral-400">
+                        <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
+                          <ShieldAlert className="w-3 h-3" />
+                          Caps:
+                        </span>
+                        {PLAYER_CATEGORIES.map((role) => {
+                          const val = room.categoryBidLimits[role];
+                          if (val === null) return null;
+                          return (
+                            <span
+                              key={role}
+                              className="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 font-mono"
+                            >
+                              {CATEGORY_LABELS[role]} {formatPriceLakhs(val)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
 
                     {/* 10 Team Circles */}
                     <div className="mt-3 flex flex-wrap gap-1.5">

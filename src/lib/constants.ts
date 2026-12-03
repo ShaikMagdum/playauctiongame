@@ -27,11 +27,11 @@ export const CATEGORY_PLURAL_LABELS: Record<PlayerCategory, string> = {
   Bowler: "BOWLERS",
 };
 
-export const DEFAULT_CATEGORY_BID_LIMITS: CategoryBidLimits = {
-  Batsman: 2000, // 20.00 Cr
-  Bowler: 1000, // 10.00 Cr
-  "All-Rounder": 2000, // 20.00 Cr
-  "Wicket-Keeper": 1500, // 15.00 Cr
+export const EMPTY_CATEGORY_BID_LIMITS: CategoryBidLimits = {
+  Batsman: null,
+  Bowler: null,
+  "All-Rounder": null,
+  "Wicket-Keeper": null,
 };
 
 export const IPL_TEAMS: IPLTeamInfo[] = [
@@ -207,7 +207,7 @@ export function computeNextBid(params: {
   currentBidLakhs: number;
   hasHighestBidder: boolean;
   basePriceLakhs: number;
-  categoryLimitLakhs: number;
+  categoryLimitLakhs: number | null;
 }): {
   nextBidLakhs: number;
   incrementLakhs: number;
@@ -220,6 +220,24 @@ export function computeNextBid(params: {
     basePriceLakhs,
     categoryLimitLakhs,
   } = params;
+
+  if (categoryLimitLakhs === null) {
+    if (!hasHighestBidder) {
+      return {
+        nextBidLakhs: basePriceLakhs,
+        incrementLakhs: 0,
+        canBid: true,
+        willReachCap: false,
+      };
+    }
+    const rawIncrement = getBidIncrementLakhs(currentBidLakhs);
+    return {
+      nextBidLakhs: currentBidLakhs + rawIncrement,
+      incrementLakhs: rawIncrement,
+      canBid: true,
+      willReachCap: false,
+    };
+  }
 
   if (hasHighestBidder && currentBidLakhs >= categoryLimitLakhs) {
     return {

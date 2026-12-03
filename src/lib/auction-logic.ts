@@ -5,7 +5,6 @@ import {
 import {
   AUCTION_MODE_MAP,
   computeNextBid,
-  DEFAULT_CATEGORY_BID_LIMITS,
   formatPriceLakhs,
   IPL_TEAM_MAP,
   IPL_TEAMS,
@@ -38,22 +37,17 @@ export function generateUniqueCode(exists: (code: string) => boolean): string {
 export function sanitizeCategoryLimits(
   limits?: Partial<CategoryBidLimits>
 ): CategoryBidLimits {
-  const clamp = (val: unknown, fallback: number) => {
+  const clamp = (val: unknown): number | null => {
+    if (val === null || val === undefined || val === "") return null;
     const num = Number(val);
-    if (!Number.isFinite(num) || num < 30) return fallback;
-    return Math.min(Math.round(num), 12000);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return Math.max(30, Math.min(Math.round(num), 12000));
   };
   return {
-    Batsman: clamp(limits?.Batsman, DEFAULT_CATEGORY_BID_LIMITS.Batsman),
-    Bowler: clamp(limits?.Bowler, DEFAULT_CATEGORY_BID_LIMITS.Bowler),
-    "All-Rounder": clamp(
-      limits?.["All-Rounder"],
-      DEFAULT_CATEGORY_BID_LIMITS["All-Rounder"]
-    ),
-    "Wicket-Keeper": clamp(
-      limits?.["Wicket-Keeper"],
-      DEFAULT_CATEGORY_BID_LIMITS["Wicket-Keeper"]
-    ),
+    Batsman: clamp(limits?.Batsman),
+    Bowler: clamp(limits?.Bowler),
+    "All-Rounder": clamp(limits?.["All-Rounder"]),
+    "Wicket-Keeper": clamp(limits?.["Wicket-Keeper"]),
   };
 }
 
@@ -127,10 +121,11 @@ export function drawNextPlayer(room: AuctionRoomState, now = Date.now()): void {
     candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
   const [player] = room.upcomingQueue.splice(chosenIndex, 1);
 
-  const categoryLimitLakhs =
-    room.categoryBidLimits[player.role] ??
-    DEFAULT_CATEGORY_BID_LIMITS[player.role];
-  const openingPrice = Math.min(player.basePriceLakhs, categoryLimitLakhs);
+  const categoryLimitLakhs = room.categoryBidLimits[player.role] ?? null;
+  const openingPrice =
+    categoryLimitLakhs !== null
+      ? Math.min(player.basePriceLakhs, categoryLimitLakhs)
+      : player.basePriceLakhs;
 
   room.currentBid = {
     player,
@@ -173,7 +168,7 @@ export function finalizeCurrentPlayer(
     room.soldPlayers.push(soldPlayer);
 
     const teamInfo = IPL_TEAM_MAP[teamId];
-    if (wonByCap) {
+    if (wonByCap && bid.categoryLimitLakhs !== null) {
       addActivity(
         room,
         {
@@ -607,9 +602,10 @@ export function applyPlaceBid(
   const team = room.teams[teamId];
 
   if (
-    bid.capReached ||
-    (bid.highestBidderTeam !== null &&
-      bid.currentBidLakhs >= bid.categoryLimitLakhs)
+    bid.categoryLimitLakhs !== null &&
+    (bid.capReached ||
+      (bid.highestBidderTeam !== null &&
+        bid.currentBidLakhs >= bid.categoryLimitLakhs))
   ) {
     return {
       ok: false,
@@ -631,7 +627,10 @@ export function applyPlaceBid(
   if (!nextCalc.canBid) {
     return {
       ok: false,
-      error: `Category bid limit (${formatPriceLakhs(bid.categoryLimitLakhs)}) reached!`,
+      error:
+        bid.categoryLimitLakhs !== null
+          ? `Category bid limit (${formatPriceLakhs(bid.categoryLimitLakhs)}) reached!`
+          : "Cannot place bid",
     };
   }
 
@@ -662,7 +661,10 @@ export function applyPlaceBid(
   );
 
   let wonByCap = false;
-  if (nextCalc.nextBidLakhs >= bid.categoryLimitLakhs) {
+  if (
+    bid.categoryLimitLakhs !== null &&
+    nextCalc.nextBidLakhs >= bid.categoryLimitLakhs
+  ) {
     bid.capReached = true;
     wonByCap = true;
     finalizeCurrentPlayer(room, true, now);

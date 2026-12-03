@@ -16,7 +16,10 @@ import {
   Users,
   Wifi,
 } from "lucide-react";
-import { CategoryLimitsEditor } from "@/components/CategoryLimitsEditor";
+import {
+  CategoryLimitsEditor,
+  hasAnyCategoryLimit,
+} from "@/components/CategoryLimitsEditor";
 import { TeamBadge } from "@/components/TeamBadge";
 import {
   AUCTION_MODE_MAP,
@@ -60,6 +63,9 @@ export function RoomLobby({
   const [copied, setCopied] = useState(false);
   const [chatText, setChatText] = useState("");
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
+  const [limitsEnabled, setLimitsEnabled] = useState<boolean>(() =>
+    hasAnyCategoryLimit(room.categoryBidLimits)
+  );
 
   const me = room.participants.find((p) => p.participantId === participantId);
   const isHost = room.hostId === participantId;
@@ -422,6 +428,24 @@ export function RoomLobby({
               {/* Category Bid Limits (Host editable in lobby) */}
               <CategoryLimitsEditor
                 limits={room.categoryBidLimits}
+                enabled={
+                  isHost
+                    ? limitsEnabled || hasAnyCategoryLimit(room.categoryBidLimits)
+                    : hasAnyCategoryLimit(room.categoryBidLimits)
+                }
+                onToggleEnabled={(nextEnabled) => {
+                  setLimitsEnabled(nextEnabled);
+                  if (!nextEnabled) {
+                    onUpdateSettings({
+                      categoryBidLimits: {
+                        Batsman: null,
+                        Bowler: null,
+                        "All-Rounder": null,
+                        "Wicket-Keeper": null,
+                      },
+                    });
+                  }
+                }}
                 disabled={!isHost}
                 onChange={(nextLimits) =>
                   onUpdateSettings({ categoryBidLimits: nextLimits })

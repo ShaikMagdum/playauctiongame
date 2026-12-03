@@ -4,7 +4,7 @@ import {
   summarizeRoom,
   syncRoomClock,
 } from "../../../src/lib/auction-logic";
-import { AuctionMode, AuctionRoomState, RoomVisibility, TeamId } from "../../../src/types/auction";
+import { AuctionMode, AuctionRoomState, CategoryBidLimits, RoomVisibility, TeamId } from "../../../src/types/auction";
 
 interface D1Database {
   prepare(query: string): {
@@ -88,7 +88,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       teamId,
       visibility,
       mode,
-      categoryBidLimits: body.categoryBidLimits as Record<string, number> | undefined,
+      categoryBidLimits: body.categoryBidLimits as Partial<CategoryBidLimits> | undefined,
       bidTimerSeconds: body.bidTimerSeconds as number | undefined,
     });
 

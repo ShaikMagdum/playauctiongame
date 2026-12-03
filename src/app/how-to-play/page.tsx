@@ -60,8 +60,8 @@ export default function HowToPlayPage() {
             },
             {
               step: 2,
-              title: "Configure Category Bid Limits",
-              desc: "As host/admin, set maximum bid caps for Batters, Bowlers, All-Rounders, and Wicket-Keepers (default: 20 Cr, 10 Cr, 20 Cr, 15 Cr).",
+              title: "Optional Category Bid Limits",
+              desc: "As host/admin, decide whether category bid caps are needed. If required, manually enter custom caps for Batters, Bowlers, All-Rounders, or Wicket-Keepers.",
             },
             {
               step: 3,
@@ -105,7 +105,7 @@ export default function HowToPlayPage() {
             <span>Category Bid Limit Rule</span>
           </div>
           <p className="text-xs text-neutral-300 leading-relaxed">
-            Every player belongs to one of four categories: <strong>Batter</strong>, <strong>Bowler</strong>, <strong>All-Rounder</strong>, or <strong>Wicket-Keeper</strong>. When creating the room (or in Lobby Settings before Start), the host sets a maximum price cap for each category.
+            Every player belongs to one of four categories: <strong>Batter</strong>, <strong>Bowler</strong>, <strong>All-Rounder</strong>, or <strong>Wicket-Keeper</strong>. There are no default limits—when creating the room (or in Lobby Settings before Start), the host chooses whether limits are required and manually enters a cap for any category.
           </p>
           <ul className="space-y-1.5 text-xs text-neutral-300 pt-1">
             <li className="flex items-center gap-2">

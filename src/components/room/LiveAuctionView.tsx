@@ -201,8 +201,9 @@ export function LiveAuctionView({
   } else if (isPaused) {
     bidButtonText = "Auction Paused";
   } else if (
-    bid.capReached ||
-    (bid.highestBidderTeam && bid.currentBidLakhs >= bid.categoryLimitLakhs)
+    bid.categoryLimitLakhs !== null &&
+    (bid.capReached ||
+      (bid.highestBidderTeam && bid.currentBidLakhs >= bid.categoryLimitLakhs))
   ) {
     bidButtonText = `CAP REACHED (${formatPriceLakhs(bid.categoryLimitLakhs)})`;
   } else if (!myTeam) {
@@ -353,10 +354,12 @@ export function LiveAuctionView({
                   <span className="px-2 py-0.5 rounded bg-neutral-800 text-neutral-400 font-mono text-[10px]">
                     {bid.player.setCode}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-[11px] font-semibold">
-                    <ShieldAlert className="w-3 h-3" />
-                    Cap: {formatPriceLakhs(bid.categoryLimitLakhs)}
-                  </span>
+                  {bid.categoryLimitLakhs !== null && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-[11px] font-semibold">
+                      <ShieldAlert className="w-3 h-3" />
+                      Cap: {formatPriceLakhs(bid.categoryLimitLakhs)}
+                    </span>
+                  )}
                 </div>
 
                 <h1 className="font-display font-extrabold text-2xl md:text-3xl text-white">
@@ -692,21 +695,34 @@ export function LiveAuctionView({
                   <ShieldAlert className="w-3.5 h-3.5" />
                   <span>Active Category Bid Limits</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {PLAYER_CATEGORIES.map((role) => (
-                    <div
-                      key={role}
-                      className="rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-2"
-                    >
-                      <div className="text-[10px] text-neutral-400">
-                        {CATEGORY_LABELS[role]}
-                      </div>
-                      <div className="font-mono font-bold text-xs text-amber-300 mt-0.5">
-                        {formatPriceLakhs(room.categoryBidLimits[role])}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {PLAYER_CATEGORIES.every(
+                  (r) => room.categoryBidLimits[r] === null
+                ) ? (
+                  <p className="text-xs text-neutral-400">
+                    No category limits set by host (Unlimited bidding).
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {PLAYER_CATEGORIES.map((role) => {
+                      const limit = room.categoryBidLimits[role];
+                      return (
+                        <div
+                          key={role}
+                          className="rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-2"
+                        >
+                          <div className="text-[10px] text-neutral-400">
+                            {CATEGORY_LABELS[role]}
+                          </div>
+                          <div className="font-mono font-bold text-xs text-amber-300 mt-0.5">
+                            {limit !== null
+                              ? formatPriceLakhs(limit)
+                              : "No limit"}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 px-3.5 py-3 flex items-center justify-between text-xs">
